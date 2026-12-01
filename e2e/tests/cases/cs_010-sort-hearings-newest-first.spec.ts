@@ -28,6 +28,10 @@ test('CS_010: The Transcriber can view hearings in newest-first order', async ({
    *
    * Route
    *   Case details
+   *
+   * References: features/portal/DARTS_Case_File_Screen.feature
+   *             Scenario: Case File Screen Sort with Hearing Table
+   *
    */
 
   // Arrange / Act

@@ -28,6 +28,10 @@ test('CS_011: The Transcriber can view hearings in alphabetical courtroom order'
    *
    * Route
    *   Case details
+   *
+   * References: features/portal/DARTS_Case_File_Screen.feature
+   *             Scenario: Case File Screen Sort with Courtroom
+   *
    */
 
   // Arrange / Act

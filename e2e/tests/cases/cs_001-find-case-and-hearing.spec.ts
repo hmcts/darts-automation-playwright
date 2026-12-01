@@ -32,6 +32,11 @@ test('CS_001: The Requester can find a case and open its hearing', async ({
    *   Case search
    *   -> Case details
    *   -> Hearing details
+   *
+   * References: features/portal/DARTS_Case_Search.feature
+   *             Scenario: Simple and Advanced Case Search
+   *             Scenario: Case details and Hearing details
+   *
    */
 
   // Arrange / Act

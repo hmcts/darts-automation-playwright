@@ -33,6 +33,10 @@ test('CS_006: The Transcriber can find a restricted case using event keywords an
    *   -> Search results
    *   -> Case details
    *   -> Hearing details
+   *
+   * References: features/endtoend/DARTS_End_to_End_AdvanceSearch.feature
+   *             Scenario: Advance Search for a case details created using events
+   *
    */
 
   // Arrange / Act

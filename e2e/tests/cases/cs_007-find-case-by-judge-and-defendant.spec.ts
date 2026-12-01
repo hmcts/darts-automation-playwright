@@ -32,6 +32,10 @@ test('CS_007: The Transcriber can find a case using judge and defendant details'
    *   -> Search results
    *   -> Case details
    *   -> Hearing details
+   *
+   * References: features/endtoend/DARTS_End_to_End_AdvanceSearch.feature
+   *             Scenario: Advance Search for a case details created using Case and Courtlogs
+   *
    */
 
   // Arrange / Act

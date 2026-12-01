@@ -36,6 +36,10 @@ test('AC_001: The Admin can create a user and find their saved record', async ({
    *   -> User record
    *   -> Search for user
    *   -> User record
+   *
+   * References: features/portalAdmin/DARTS_Admin_Users.feature
+   *             Scenario: New user account - Check user details
+   *
    */
 
   // Arrange / Act

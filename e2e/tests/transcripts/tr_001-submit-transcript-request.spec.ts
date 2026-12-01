@@ -38,6 +38,10 @@ test('TR_001: The Requester can submit a Sentencing Remarks transcript request',
    *   -> Check and confirm
    *   -> Submitted
    *   -> Hearing transcripts
+   *
+   * References: features/endtoend/DARTS_End_to_End_Transcriber.feature
+   *             Scenario: Transcriber - TranscriptionType - Sentencing Remarks - Audio requestType -Download
+   *
    */
 
   // Arrange

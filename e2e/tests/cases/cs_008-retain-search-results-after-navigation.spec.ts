@@ -36,6 +36,10 @@ test('CS_008: The Transcriber can return to their previous search after navigati
    *   -> Search results
    *   -> Case details
    *   -> Search results
+   *
+   * References: features/endtoend/DARTS_End_to_End_AdvanceSearch.feature
+   *             Scenario: Advance Search for a case details created using Case and Courtlogs
+   *
    */
 
   // Arrange / Act

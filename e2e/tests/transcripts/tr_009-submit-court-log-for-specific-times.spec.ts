@@ -38,6 +38,10 @@ test('TR_009: The Requester can request a Court Log for manually entered times',
    *   -> Check and confirm
    *   -> Submitted
    *   -> Hearing transcripts
+   *
+   * References: features/portal/DARTS_Request_Transcript.feature
+   *             Scenario: Request Transcription, Court Log by Manually Entering Time
+   *
    */
 
   // Arrange

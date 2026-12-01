@@ -40,6 +40,10 @@ test('AC_002: The Admin can update a user’s details and find their saved chang
    *   -> User record
    *   -> Search for user
    *   -> User record
+   *
+   * References: features/portalAdmin/DARTS_Admin_Users.feature
+   *             Scenario: Update user personal detail
+   *
    */
 
   // Arrange

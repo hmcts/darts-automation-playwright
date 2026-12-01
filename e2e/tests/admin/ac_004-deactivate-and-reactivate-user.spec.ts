@@ -45,6 +45,10 @@ test('AC_004: The Admin can deactivate and reactivate a user', async ({
    *   -> Reactivate user
    *   -> Search for active user
    *   -> User record
+   *
+   * References: features/portalAdmin/DARTS_Admin_Users.feature
+   *             Scenario: Deactivate user and last user in group and reactivate
+   *
    */
 
   // Arrange

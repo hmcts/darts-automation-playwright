@@ -38,6 +38,10 @@ test('TR_010: The Requester can request a transcript for selected hearing events
    *   -> Check and confirm
    *   -> Submitted
    *   -> Hearing transcripts
+   *
+   * References: features/portal/DARTS_Request_Transcript.feature
+   *             Scenario: Request Transcription, Specified Times with Event Checkboxes
+   *
    */
 
   // Arrange

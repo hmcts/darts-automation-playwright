@@ -42,6 +42,10 @@ test('AC_003: The Admin can assign a user to a security group', async ({
    *   -> Search for user
    *   -> User record
    *   -> Groups
+   *
+   * References: features/portalAdmin/DARTS_Admin_Users.feature
+   *             Scenario: Assigning user groups
+   *
    */
 
   // Arrange
