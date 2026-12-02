@@ -1,6 +1,6 @@
 import { type CreatedHearing } from '../data/case';
-import { type CaseSearchPage } from '../pages/case-search.page';
-import { type CasePage } from '../pages/case.page';
+import { type CaseSearchPage } from '../pages/cases/case-search.page';
+import { type CasePage } from '../pages/cases/case.page';
 import { createLogger } from '../support/logger';
 
 const log = createLogger('case-search');
@@ -11,7 +11,9 @@ export async function findCaseAndOpenHearing(
   courtCase: CreatedHearing,
 ): Promise<void> {
   log.debug(`Finding case ${courtCase.id} and opening hearing ${courtCase.hearingId}`);
-  await caseSearch.search(courtCase.number);
+  const search = caseSearch.form.withCriteria({ caseNumber: courtCase.number });
+  await search.apply();
+  await search.search();
   await caseSearch.expectCaseInResults(courtCase);
   await caseSearch.openCase(courtCase.number);
   await casePage.expectCaseDetails(courtCase);

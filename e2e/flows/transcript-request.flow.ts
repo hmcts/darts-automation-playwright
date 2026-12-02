@@ -1,18 +1,14 @@
 import { type HearingWithAudio } from '../data/audio';
-import { type CasePage } from '../pages/case.page';
-import { type HearingPage } from '../pages/hearing.page';
-import {
-  type TranscriptRequestPage,
-  type TranscriptRequestType,
-} from '../pages/transcript-request.page';
+import { type CasePage } from '../pages/cases/case.page';
+import { type HearingPage } from '../pages/cases/hearing.page';
+import { type TranscriptRequestPage } from '../pages/transcripts/request.page';
+import { type TranscriptTimesPage } from '../pages/transcripts/request-times.page';
+import { type TranscriptConfirmationPage } from '../pages/transcripts/confirm-request.page';
+import { type TranscriptSubmittedPage } from '../pages/transcripts/submitted-request.page';
+import { type TranscriptRequestOptions } from '../data/transcript';
 import { createLogger } from '../support/logger';
 
 const log = createLogger('transcript-request');
-
-interface TranscriptRequestOptions {
-  type: TranscriptRequestType;
-  urgency: string;
-}
 
 interface SubmittedRequest {
   caseId: number;
@@ -27,6 +23,9 @@ export class TranscriptRequestFlow {
     private readonly casePage: CasePage,
     private readonly hearingPage: HearingPage,
     private readonly transcriptRequest: TranscriptRequestPage,
+    private readonly times: TranscriptTimesPage,
+    private readonly confirmation: TranscriptConfirmationPage,
+    private readonly submitted: TranscriptSubmittedPage,
   ) {}
 
   get submittedRequests(): readonly SubmittedRequest[] {
@@ -44,22 +43,25 @@ export class TranscriptRequestFlow {
 
     await this.transcriptRequest.expectAudioInterval(startTime, endTime);
     await this.transcriptRequest.selectRequest(options.type, options.urgency);
-    if (options.type === 'Court Log') {
-      await this.transcriptRequest.selectInterval(startTime, endTime);
-    } else if (options.type === 'Specified Times') {
-      await this.transcriptRequest.selectIntervalFromEvents(startTime, endTime);
+    if (options.type !== 'Sentencing remarks') {
+      await this.times.expectReady();
+      if (options.type === 'Court Log') {
+        await this.times.selectInterval(startTime, endTime);
+      } else {
+        await this.times.selectIntervalFromEvents(startTime, endTime);
+      }
     }
-    await this.transcriptRequest.expectDetails({
+    await this.confirmation.expectDetails({
       caseNumber: courtCase.number,
       ...options,
       ...(options.type === 'Sentencing remarks' ? {} : { interval: { startTime, endTime } }),
     });
 
-    const requestId = await this.transcriptRequest.submit();
+    const requestId = await this.confirmation.submit();
     this.requests.push({ caseId: courtCase.id, hearingId, transcriptionId: requestId });
     log.info(`Transcript request ${requestId} submitted for hearing ${hearingId}`);
-    await this.transcriptRequest.expectSubmitted(requestId);
-    await this.transcriptRequest.returnToHearing();
+    await this.submitted.expectSubmitted(requestId);
+    await this.submitted.returnToHearing();
     await this.hearingPage.expectHearing(courtCase.id, hearingId);
     log.debug('Transcript-request flow completed; returned to hearing');
   }

@@ -28,7 +28,12 @@ e2e/
   fixtures/    authentication, services, pages and test-scoped data lifecycles
   data/        typed case/audio models and pure unique-data builders
   services/    case, courthouse and audio operations; shared authenticated transport
-  pages/       source-verified locators, UI interactions and page assertions
+  pages/       one page object per screen, with its locators, actions and assertions
+    admin/     user search, creation, review, record, editing and confirmation screens
+    cases/     case search, case details and hearing details
+    audio/     Your audio screen
+    transcripts/  request options, times, confirmation and submitted screens
+  components/  shared forms, search builder, date picker, navigation and panels
   flows/       reusable UI journeys and checks between screens
   tests/       business-area folders containing scenario-ID-prefixed specs
   doc/         source journey PDF and this guide
@@ -42,6 +47,25 @@ that new journey specs should grow around. For example, use `cases.create(data)`
 `cases.get(id)`, `cases.getHearingId(case)` and `courthouses.get(name)`. Add a focused
 service for a new domain rather than adding unrelated operations to one client.
 The audio service uploads sample bytes and registers/polls their metadata.
+
+### Case-search form component
+
+`CaseSearchPage` owns screen navigation, results and their assertions. Its `form`
+is a `CaseSearchFormComponent`; form controls and the specific/range date picker
+live under `components/`, with typed criteria in `data/search.ts`.
+
+`form.withCriteria(criteria)` creates a new search plan. Its `apply()` clears the
+form and populates the supplied fields; `search()` then submits it. Use
+`form.refineWithCriteria(criteria)` to preserve existing fields and update only
+those supplied. An explicit empty string clears a text field. Each plan snapshots
+its criteria, and chaining `withCriteria()` creates another plan rather than
+mutating the original. Apply a plan before submitting it.
+
+Opening the page waits for courthouse reference data before form interaction.
+The component types into the courthouse autocomplete and chooses the exact
+suggestion. Date controls retain their blur events. Submission does not assume
+results exist: flows assert matching results, no results or validation messages.
+Search-history checks inspect the existing form without applying a new plan.
 
 ## Selecting a user and reusing authentication
 
@@ -470,6 +494,8 @@ These instructions apply to agents creating or updating the standalone tests in
 - A separate Arrange block is optional. If a fixture already establishes the Given state through API setup, use `// Arrange / Act` and start the UI journey.
 - If a scenario needs its own Given-stage preparation, use a separate `// Arrange` block for scenario-specific values or UI actions that establish that state. Keep API calls and response validation in supporting fixtures/services.
 - Keep intermediate navigation checks in flows/pages and final journey assertions in the spec. Keep report attachments in fixtures, not in business specs.
+- Give each page object one screen. Use components for reusable forms, navigation and panels within a screen. Put journeys between screens in flows; do not combine a whole workflow into a page object.
+- Initialise locator references in constructors, keep dynamic row filtering in named helpers, and place actions before grouped expectations. Avoid extracting every one-line assertion into its own method.
 - Put each screen in the Route description on a separate line. Do not add Coverage boundary blocks.
 - Keep logs in supporting layers via the shared logger. Default to INFO and use DEBUG for detailed local diagnostics. Do not log secrets, payloads or raw errors.
 - Keep agent instructions out of test comments and business scenario descriptions.

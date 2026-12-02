@@ -8,7 +8,7 @@ test('AC_002: The Admin can update a user’s details and find their saved chang
   userChanges,
   createUserFlow,
   updateUserFlow,
-  adminUsers,
+  adminUserRecord,
 }) => {
   /**
    * Scenario: AC_002: The Admin can update a user’s details and find their saved changes.
@@ -53,5 +53,5 @@ test('AC_002: The Admin can update a user’s details and find their saved chang
   await updateUserFlow.updateAndFind(userToCreate, userChanges, userId);
 
   // Assert
-  await adminUsers.expectRecord(userChanges, userId);
+  await adminUserRecord.expectRecord(userChanges, userId);
 });

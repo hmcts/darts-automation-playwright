@@ -46,7 +46,12 @@ test('CS_008: The Transcriber can return to their previous search after navigati
   await advancedSearchFlow.returnToPreviousSearch(createdCase);
 
   // Assert
-  await caseSearch.expectPeopleCriteria(createdCase);
+  await caseSearch.form.expectCriteria({
+    courthouse: createdCase.courthouseDisplayName,
+    judge: createdCase.judge,
+    defendant: createdCase.defendant,
+    caseNumber: '',
+  });
   await caseSearch.expectCaseInResults(createdCase);
   await caseSearch.expectJudgeInResults(createdCase.number, createdCase.judge);
 });

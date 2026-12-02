@@ -9,7 +9,7 @@ test('AC_004: The Admin can deactivate and reactivate a user', async ({
   createUserFlow,
   assignUserGroupFlow,
   userAccessFlow,
-  adminUsers,
+  adminUserRecord,
 }) => {
   /**
    * Scenario: AC_004: The Admin can deactivate and reactivate a user.
@@ -59,5 +59,5 @@ test('AC_004: The Admin can deactivate and reactivate a user', async ({
   await userAccessFlow.deactivateAndReactivate(userToCreate, userId);
 
   // Assert
-  await adminUsers.expectRecord(userToCreate, userId);
+  await adminUserRecord.expectRecord(userToCreate, userId);
 });

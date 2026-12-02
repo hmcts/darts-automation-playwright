@@ -1,5 +1,9 @@
 import { type HearingHistory } from '../data/hearing-history';
-import { type CasePage, type HearingSortColumn, type SortDirection } from '../pages/case.page';
+import {
+  type CasePage,
+  type HearingSortColumn,
+  type SortDirection,
+} from '../pages/cases/case.page';
 
 export class HearingHistoryFlow {
   constructor(private readonly casePage: CasePage) {}

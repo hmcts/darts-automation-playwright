@@ -6,7 +6,7 @@ test.use({ authUser: AuthUser.ADMIN });
 test('AC_001: The Admin can create a user and find their saved record', async ({
   userToCreate,
   createUserFlow,
-  adminUsers,
+  adminUserRecord,
 }) => {
   /**
    * Scenario: AC_001: The Admin can create a user and find their saved record.
@@ -46,5 +46,5 @@ test('AC_001: The Admin can create a user and find their saved record', async ({
   const userId = await createUserFlow.createAndFind(userToCreate);
 
   // Assert
-  await adminUsers.expectRecord(userToCreate, userId);
+  await adminUserRecord.expectRecord(userToCreate, userId);
 });

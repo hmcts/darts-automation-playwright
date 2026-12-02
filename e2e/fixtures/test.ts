@@ -2,10 +2,14 @@ import { expect, mergeTests } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { test as authTest } from './auth.fixture';
 import { test as serviceTest } from './services.fixture';
-import { CaseSearchPage } from '../pages/case-search.page';
-import { CasePage } from '../pages/case.page';
-import { HearingPage } from '../pages/hearing.page';
-import { TranscriptRequestPage } from '../pages/transcript-request.page';
+import { CaseSearchPage } from '../pages/cases/case-search.page';
+import { CasePage } from '../pages/cases/case.page';
+import { HearingPage } from '../pages/cases/hearing.page';
+import { TranscriptRequestPage } from '../pages/transcripts/request.page';
+import { TranscriptTimesPage } from '../pages/transcripts/request-times.page';
+import { TranscriptConfirmationPage } from '../pages/transcripts/confirm-request.page';
+import { TranscriptSubmittedPage } from '../pages/transcripts/submitted-request.page';
+import { YourAudioPage } from '../pages/audio/your-audio.page';
 import { planAudio, type HearingWithAudio } from '../data/audio';
 import { newCaseData, type CreatedHearing } from '../data/case';
 import { requireCaseCreationTarget } from '../services/case.service';
@@ -16,8 +20,16 @@ import { type SearchableHearing } from '../data/search';
 import { AdvancedSearchFlow } from '../flows/advanced-search.flow';
 import { hearingDay, planEarlierHearings, type HearingHistory } from '../data/hearing-history';
 import { HearingHistoryFlow } from '../flows/hearing-history.flow';
-import { newUserDetails, type NewUserDetails } from '../data/user';
-import { AdminUsersPage } from '../pages/admin-users.page';
+import { newUserDetails, type NewUserDetails, type CreatedUserRecord } from '../data/user';
+import { AdminUsersPage } from '../pages/admin/users.page';
+import { AdminUserRecordPage } from '../pages/admin/user-record.page';
+import { AdminCreateUserPage } from '../pages/admin/create-user.page';
+import { AdminCheckUserPage } from '../pages/admin/check-user.page';
+import { AdminEditUserPage } from '../pages/admin/edit-user.page';
+import { AdminConfirmEmailChangePage } from '../pages/admin/confirm-email-change.page';
+import { AdminAssignGroupsPage } from '../pages/admin/assign-groups.page';
+import { AdminDeactivateUserPage } from '../pages/admin/deactivate-user.page';
+import { AdminReactivateUserPage } from '../pages/admin/reactivate-user.page';
 import { CreateUserFlow } from '../flows/create-user.flow';
 import { UpdateUserFlow } from '../flows/update-user.flow';
 import { AssignUserGroupFlow } from '../flows/assign-user-group.flow';
@@ -33,6 +45,10 @@ export const test = mergeTests(authTest, serviceTest).extend<{
   casePage: CasePage;
   hearingPage: HearingPage;
   transcriptRequest: TranscriptRequestPage;
+  transcriptTimes: TranscriptTimesPage;
+  transcriptConfirmation: TranscriptConfirmationPage;
+  transcriptSubmitted: TranscriptSubmittedPage;
+  yourAudio: YourAudioPage;
   transcriptRequestFlow: TranscriptRequestFlow;
   createdCase: CreatedHearing;
   caseWithInterpreter: CreatedHearing;
@@ -45,6 +61,15 @@ export const test = mergeTests(authTest, serviceTest).extend<{
   hearingHistoryFlow: HearingHistoryFlow;
   userToCreate: NewUserDetails;
   adminUsers: AdminUsersPage;
+  adminUserRecord: AdminUserRecordPage;
+  adminCreateUser: AdminCreateUserPage;
+  adminCheckUser: AdminCheckUserPage;
+  adminEditUser: AdminEditUserPage;
+  adminConfirmEmail: AdminConfirmEmailChangePage;
+  adminAssignGroups: AdminAssignGroupsPage;
+  adminDeactivateUser: AdminDeactivateUserPage;
+  adminReactivateUser: AdminReactivateUserPage;
+  createdUsers: CreatedUserRecord[];
   createUserFlow: CreateUserFlow;
   userChanges: NewUserDetails;
   updateUserFlow: UpdateUserFlow;
@@ -60,19 +85,35 @@ export const test = mergeTests(authTest, serviceTest).extend<{
     );
     await use(hearingWithAudio);
   },
-  userAccessFlow: async ({ adminUsers }, use) => {
-    await use(new UserAccessFlow(adminUsers));
+  userAccessFlow: async (
+    { adminUsers, adminUserRecord, adminDeactivateUser, adminReactivateUser },
+    use,
+  ) => {
+    await use(
+      new UserAccessFlow(adminUsers, adminUserRecord, adminDeactivateUser, adminReactivateUser),
+    );
   },
   groupToAssign: approverGroup,
-  assignUserGroupFlow: async ({ adminUsers }, use) => {
-    await use(new AssignUserGroupFlow(adminUsers));
+  assignUserGroupFlow: async ({ adminUsers, adminUserRecord, adminAssignGroups }, use) => {
+    await use(new AssignUserGroupFlow(adminUsers, adminUserRecord, adminAssignGroups));
   },
   userChanges: async ({ userToCreate }, use) => {
     const changes = newUserDetails();
     await use({ ...changes, fullName: `${userToCreate.fullName} Updated` });
   },
-  updateUserFlow: async ({ adminUsers }, use) => {
-    await use(new UpdateUserFlow(adminUsers));
+  updateUserFlow: async (
+    { adminUsers, adminUserRecord, adminEditUser, adminConfirmEmail, createdUsers },
+    use,
+  ) => {
+    await use(
+      new UpdateUserFlow(
+        adminUsers,
+        adminUserRecord,
+        adminEditUser,
+        adminConfirmEmail,
+        createdUsers,
+      ),
+    );
   },
   userToCreate: async ({ authUser, baseURL }, use, testInfo) => {
     if (authUser !== AuthUser.ADMIN) throw new Error('User creation requires AuthUser.ADMIN.');
@@ -84,19 +125,58 @@ export const test = mergeTests(authTest, serviceTest).extend<{
     });
     await use(user);
   },
-  adminUsers: async ({ page }, use, testInfo) => {
-    const users = new AdminUsersPage(page);
+  adminUsers: async ({ page }, use) => {
+    await use(new AdminUsersPage(page));
+  },
+  adminUserRecord: async ({ page }, use) => {
+    await use(new AdminUserRecordPage(page));
+  },
+  adminCreateUser: async ({ page }, use) => {
+    await use(new AdminCreateUserPage(page));
+  },
+  adminCheckUser: async ({ page }, use) => {
+    await use(new AdminCheckUserPage(page));
+  },
+  adminEditUser: async ({ page }, use) => {
+    await use(new AdminEditUserPage(page));
+  },
+  adminConfirmEmail: async ({ page }, use) => {
+    await use(new AdminConfirmEmailChangePage(page));
+  },
+  adminAssignGroups: async ({ page }, use) => {
+    await use(new AdminAssignGroupsPage(page));
+  },
+  adminDeactivateUser: async ({ page }, use) => {
+    await use(new AdminDeactivateUserPage(page));
+  },
+  adminReactivateUser: async ({ page }, use) => {
+    await use(new AdminReactivateUserPage(page));
+  },
+  createdUsers: async ({ authUser }, use, testInfo) => {
+    if (authUser !== AuthUser.ADMIN) throw new Error('User creation requires AuthUser.ADMIN.');
+    const users: CreatedUserRecord[] = [];
     try {
       await use(users);
     } finally {
       await testInfo.attach('created-user-identifiers', {
-        body: JSON.stringify(users.createdUsers),
+        body: JSON.stringify(users),
         contentType: 'application/json',
       });
     }
   },
-  createUserFlow: async ({ adminUsers }, use) => {
-    await use(new CreateUserFlow(adminUsers));
+  createUserFlow: async (
+    { adminUsers, adminCreateUser, adminCheckUser, adminUserRecord, createdUsers },
+    use,
+  ) => {
+    await use(
+      new CreateUserFlow(
+        adminUsers,
+        adminCreateUser,
+        adminCheckUser,
+        adminUserRecord,
+        createdUsers,
+      ),
+    );
   },
   hearingHistory: async ({ createdCase, cases }, use, testInfo) => {
     const hearings = [
@@ -144,8 +224,8 @@ export const test = mergeTests(authTest, serviceTest).extend<{
     });
     await use({ ...createdCase, keywords });
   },
-  advancedSearchFlow: async ({ caseSearch, casePage }, use) => {
-    await use(new AdvancedSearchFlow(caseSearch, casePage));
+  advancedSearchFlow: async ({ caseSearch, casePage, yourAudio }, use) => {
+    await use(new AdvancedSearchFlow(caseSearch, casePage, yourAudio));
   },
   scenarioLog: [
     // eslint-disable-next-line no-empty-pattern
@@ -173,8 +253,38 @@ export const test = mergeTests(authTest, serviceTest).extend<{
   transcriptRequest: async ({ page }, use) => {
     await use(new TranscriptRequestPage(page));
   },
-  transcriptRequestFlow: async ({ casePage, hearingPage, transcriptRequest }, use, testInfo) => {
-    const flow = new TranscriptRequestFlow(casePage, hearingPage, transcriptRequest);
+  yourAudio: async ({ page }, use) => {
+    await use(new YourAudioPage(page));
+  },
+  transcriptTimes: async ({ page }, use) => {
+    await use(new TranscriptTimesPage(page));
+  },
+  transcriptConfirmation: async ({ page }, use) => {
+    await use(new TranscriptConfirmationPage(page));
+  },
+  transcriptSubmitted: async ({ page }, use) => {
+    await use(new TranscriptSubmittedPage(page));
+  },
+  transcriptRequestFlow: async (
+    {
+      casePage,
+      hearingPage,
+      transcriptRequest,
+      transcriptTimes,
+      transcriptConfirmation,
+      transcriptSubmitted,
+    },
+    use,
+    testInfo,
+  ) => {
+    const flow = new TranscriptRequestFlow(
+      casePage,
+      hearingPage,
+      transcriptRequest,
+      transcriptTimes,
+      transcriptConfirmation,
+      transcriptSubmitted,
+    );
     try {
       await use(flow);
     } finally {

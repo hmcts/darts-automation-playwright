@@ -15,3 +15,10 @@ export function newUserDetails(): NewUserDetails {
     description: `PW test user ${id}`,
   };
 }
+
+export type UserStatus = 'Active' | 'Inactive';
+
+export interface CreatedUserRecord {
+  id: number;
+  email: string;
+}

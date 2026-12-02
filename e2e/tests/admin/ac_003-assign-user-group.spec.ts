@@ -8,7 +8,7 @@ test('AC_003: The Admin can assign a user to a security group', async ({
   groupToAssign,
   createUserFlow,
   assignUserGroupFlow,
-  adminUsers,
+  adminUserRecord,
 }) => {
   /**
    * Scenario: AC_003: The Admin can assign a user to a security group.
@@ -55,5 +55,5 @@ test('AC_003: The Admin can assign a user to a security group', async ({
   await assignUserGroupFlow.assignAndReopen(userToCreate, groupToAssign, userId);
 
   // Assert
-  await adminUsers.expectGroup(groupToAssign, userId);
+  await adminUserRecord.expectGroup(groupToAssign, userId);
 });
