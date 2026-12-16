@@ -1,9 +1,14 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { type TranscriptRequestType } from '../../data/transcript';
+import { type TranscriptRequestOptions } from '../../data/models/transcript';
 import { createLogger } from '../../support/logger';
 
 const log = createLogger('transcript-request');
 
+/**
+ * Owns the Request a new transcript options screen and its available-audio table.
+ * The flow checks the prepared recording, selects request options and continues.
+ * Confirmation and submission belong to their separate page objects.
+ */
 export class TranscriptRequestPage {
   private readonly requestTypeSelect: Locator;
   private readonly urgencySelect: Locator;
@@ -19,10 +24,11 @@ export class TranscriptRequestPage {
     this.cellByName = (name) => page.getByRole('cell', { name, exact: true });
   }
 
-  async selectRequest(type: TranscriptRequestType, urgency: string): Promise<void> {
+  /** Selects request type/urgency and continues; Sentencing Remarks opens confirmation. */
+  async selectRequestAndContinue(options: TranscriptRequestOptions): Promise<void> {
     log.debug('Select transcript type and urgency');
-    await this.requestTypeSelect.selectOption({ label: type });
-    await this.urgencySelect.selectOption({ label: urgency });
+    await this.requestTypeSelect.selectOption({ label: options.type });
+    await this.urgencySelect.selectOption({ label: options.urgency });
     await this.continueButton.click();
   }
 
@@ -32,6 +38,7 @@ export class TranscriptRequestPage {
       .filter({ has: this.cellByName(endTime) });
   }
 
+  /** Checks that a single available recording row shows the expected start and end times. */
   async expectAudioInterval(startTime: string, endTime: string): Promise<void> {
     log.debug('Verify the available audio interval');
     await expect(this.audioIntervalRow(startTime, endTime)).toBeVisible();

@@ -1,4 +1,4 @@
-import { test } from '../../fixtures/test';
+import { test } from '../../support/test-context';
 import { AuthUser } from '../../setup/users';
 
 test.use({ authUser: AuthUser.AUTOMATION });

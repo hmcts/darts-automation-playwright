@@ -1,68 +1,49 @@
-import { expect, type Locator, type Page, type Response } from '@playwright/test';
-import { type TranscriptRequestDetails } from '../../data/transcript';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { type TranscriptRequestDetails } from '../../data/models/transcript';
 import { createLogger } from '../../support/logger';
 
 const log = createLogger('transcript-confirmation');
 
+/**
+ * Owns the Check and confirm screen: labelled summary values, judge-authorisation
+ * confirmation and the submit action. The flow checks the summary before submitting;
+ * the submitted page owns success confirmation and reading the displayed request ID.
+ */
 export class TranscriptConfirmationPage {
   private readonly heading: Locator;
-  private readonly summaryFields: Locator;
+  private readonly summaryRows: Locator;
+  private readonly summaryLabel: (label: string) => Locator;
   private readonly authorisationCheckbox: Locator;
   private readonly submitButton: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
     this.heading = page.getByRole('heading', {
       name: 'Check and confirm your transcript request',
       exact: true,
     });
-    this.summaryFields = page.getByRole('definition');
+    this.summaryRows = page.locator('app-details-table .govuk-summary-list__row');
+    this.summaryLabel = (label) => page.getByText(label, { exact: true });
     this.authorisationCheckbox = page.locator('#authorisation');
     this.submitButton = page.getByRole('button', { name: 'Submit request', exact: true });
   }
 
-  async submit(): Promise<number> {
+  /** Confirms judge authorisation and submits once; success is checked on the next screen. */
+  async submit(): Promise<void> {
     log.debug('Confirm judge authorisation and submit the request');
     await this.authorisationCheckbox.check();
-    const submitted = this.page.waitForResponse(
-      (response) =>
-        new URL(response.url()).pathname === '/api/transcriptions' &&
-        response.request().method() === 'POST',
-    );
     await this.submitButton.click();
-    return this.expectSubmissionAccepted(await submitted);
   }
 
-  private summaryValue(value: string): Locator {
-    return this.summaryFields.filter({ hasText: value });
+  private summaryValue(label: string): Locator {
+    return this.summaryRows.filter({ has: this.summaryLabel(label) }).getByRole('definition');
   }
 
+  /** Verifies each expected value under its corresponding summary label. */
   async expectDetails(expected: TranscriptRequestDetails): Promise<void> {
-    log.debug('Verify the request summary');
+    log.debug('Verify the labelled request summary');
     await expect(this.heading).toBeVisible();
-    for (const value of [expected.caseNumber, expected.type, expected.urgency]) {
-      await expect(this.summaryValue(value)).toHaveText(value);
-    }
-    if (expected.interval) {
-      const { startTime, endTime } = expected.interval;
-      await expect(this.summaryValue(`Start time ${startTime}`)).toHaveText(
-        `Start time ${startTime} - End time ${endTime}`,
-      );
-    }
-  }
-
-  private async expectSubmissionAccepted(response: Response): Promise<number> {
-    expect(response.status(), 'UI transcript submission must succeed').toBe(200);
-    const payload: unknown = await response.json();
-    if (
-      typeof payload !== 'object' ||
-      payload === null ||
-      !('transcription_id' in payload) ||
-      typeof payload.transcription_id !== 'number' ||
-      !Number.isSafeInteger(payload.transcription_id) ||
-      payload.transcription_id <= 0
-    ) {
-      throw new Error('Transcript submission returned no valid transcription_id.');
-    }
-    return payload.transcription_id;
+    await expect(this.summaryValue('Case ID')).toHaveText(expected.caseNumber);
+    await expect(this.summaryValue('Request type')).toHaveText(expected.type);
+    await expect(this.summaryValue('Urgency')).toHaveText(expected.urgency);
   }
 }

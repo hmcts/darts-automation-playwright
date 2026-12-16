@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
-import { type CreatedCase } from '../data/case';
-import { type AudioPlan } from '../data/audio';
+import { type CreatedCase } from '../data/models/case';
+import { type AudioPlan } from '../data/models/audio';
 import { type DartsApiClient } from './darts-api-client';
 import { createLogger } from '../support/logger';
 

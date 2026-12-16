@@ -42,6 +42,11 @@ const accounts = {
     password: 'AUTOMATION_EXTERNAL_PASSWORD',
     route: 'external',
   },
+  test123: {
+    username: 'TEST_123',
+    password: 'AUTOMATION_EXTERNAL_PASSWORD',
+    route: 'external',
+  },
 } as const;
 
 export function readBrowserAccount(

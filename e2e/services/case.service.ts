@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { type DartsApiClient } from './darts-api-client';
-import { type TestCaseData, type CreatedCase } from '../data/case';
+import { type TestCaseData, type CreatedCase } from '../data/models/case';
 
 async function expectCreated(response: Response, operation: string): Promise<void> {
   // These setup responses contain synthetic test data, not authentication payloads.
