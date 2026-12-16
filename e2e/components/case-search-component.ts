@@ -38,10 +38,12 @@ export class CaseSearchComponent {
   private readonly hearingDate: SpecificOrRangeDatePicker;
   private readonly results: Locator;
   private readonly resultRows: Locator;
+  private readonly resultHeaders: Locator;
 
   constructor(page: Page) {
     const root = page.locator('app-case-search-form');
     this.results = page.locator('#search-results');
+    this.resultHeaders = this.results.getByRole('columnheader');
     this.resultRows = this.results
       .locator('tbody tr')
       .filter({ has: page.locator('td.case_number') });
@@ -65,6 +67,27 @@ export class CaseSearchComponent {
     this.hearingDate = new SpecificOrRangeDatePicker(
       root.locator('app-specific-or-range-date-picker'),
     );
+  }
+
+  /** Maps displayed column labels so additional or reordered columns cannot shift result values. */
+  private async resultColumnIndexes(): Promise<Record<keyof CaseSearchResult, number>> {
+    const headers = (await this.resultHeaders.allTextContents()).map((header) =>
+      header.replace(/\s+/g, ' ').trim(),
+    );
+    const column = (label: string): number => {
+      const index = headers.indexOf(label);
+      if (index === -1 || headers.lastIndexOf(label) !== index) {
+        throw new Error(`Case-search results must have exactly one "${label}" column.`);
+      }
+      return index;
+    };
+    return {
+      caseNumber: column('Case ID'),
+      courthouse: column('Courthouse'),
+      courtrooms: column('Courtroom'),
+      judges: column('Judge(s)'),
+      defendants: column('Defendant(s)'),
+    };
   }
 
   withCriteria(criteria: CaseSearchCriteria): this {
@@ -165,16 +188,17 @@ export class CaseSearchComponent {
     // build() clears previous results before a new search is submitted.
     await expect(this.results).toBeVisible();
     const cases: CaseSearchResult[] = [];
-    for (const row of await this.resultRows.all()) {
-      const [caseNumber, courthouse, courtrooms, judges, defendants] = await row
-        .getByRole('cell')
-        .allTextContents();
+    const rows = await this.resultRows.all();
+    if (rows.length === 0) return { cases };
+    const columns = await this.resultColumnIndexes();
+    for (const row of rows) {
+      const cells = await row.getByRole('cell').allTextContents();
       cases.push({
-        caseNumber: caseNumber.trim(),
-        courthouse: courthouse.trim(),
-        courtrooms: courtrooms.trim(),
-        judges: judges.trim(),
-        defendants: defendants.trim(),
+        caseNumber: cells[columns.caseNumber].trim(),
+        courthouse: cells[columns.courthouse].trim(),
+        courtrooms: cells[columns.courtrooms].trim(),
+        judges: cells[columns.judges].trim(),
+        defendants: cells[columns.defendants].trim(),
       });
     }
     return { cases };
