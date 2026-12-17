@@ -1,9 +1,6 @@
 # DARTS Playwright journeys
 
-The current parallel-execution trial contains 50 copies of each of the two
-business journeys below: `CS_001`–`CS_050` and `TR_001`–`TR_050` (100 tests).
-Each copy receives independent fixture-generated data; repetitions add execution
-volume, not new business coverage. The original journey definitions are:
+The standalone Playwright suite contains exactly two business scenarios:
 
 | Scenario | Journey mapping | Cucumber reference |
 | --- | --- | --- |
@@ -192,11 +189,11 @@ yarn test:e2e --list --shard=1/2
 yarn test:e2e --list --shard=2/2
 ```
 
-For this 100-test trial, the two shard commands each select 50 tests. Worker
-concurrency is controlled separately from shard distribution. The external
-darts-api Jenkins runner must inject matching URLs and the required credentials/
-storage SAS on each shard. Runners that discover all of `e2e/tests` execute all
-100 copies unless they apply an explicit filter.
+The two shard commands each select one test. With only two tests, at most two
+workers can execute tests concurrently, regardless of the configured worker limit.
+The external darts-api Jenkins runner may choose fewer shards based on test count;
+it must inject matching URLs and credentials/storage SAS on each selected shard.
+Runners discovering all of `e2e/tests` now select only CS_001 and TR_001.
 Jenkins orchestration and merged reports live in the API repository.
 
 Terminal list and HTML reporters are enabled together. The HTML report does not
