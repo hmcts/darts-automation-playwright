@@ -132,7 +132,7 @@ If tests fail on Jenkins runs then traces and videos will be recorded and saved 
 
 To run the build with specific tags, choose the "Build with parameters" option and specify the tag expression to use.
 
-## Browser selection
+## Browser selection 
 
 By default we will use chromium. You can define an environment variable called BROWSER and
 set the name of the browser. Available options: chromium, firefox, webkit
