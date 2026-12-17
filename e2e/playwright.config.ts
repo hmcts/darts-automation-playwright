@@ -15,7 +15,7 @@ export default defineConfig<object, AuthOptions>({
   // Allow multi-page journeys to complete on slower Jenkins agents.
   timeout: 120_000,
   fullyParallel: true,
-  workers: 2,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   reporter: [
     ['list'],
