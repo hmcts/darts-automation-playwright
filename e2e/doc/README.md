@@ -1,6 +1,9 @@
 # DARTS Playwright journeys
 
-The standalone Playwright suite contains exactly two business scenarios:
+The current parallel-execution trial contains 50 copies of each of the two
+business journeys below: `CS_001`–`CS_050` and `TR_001`–`TR_050` (100 tests).
+Each copy receives independent fixture-generated data; repetitions add execution
+volume, not new business coverage. The original journey definitions are:
 
 | Scenario | Journey mapping | Cucumber reference |
 | --- | --- | --- |
@@ -159,7 +162,7 @@ There is no database connection, fixed cron wait or automated-task trigger in
 these journeys; they do not retrieve or process audio for download/playback.
 
 Tests use separate case numbers, courtrooms, message IDs and blob names. They can
-run concurrently with two workers or on separate shards. Records and blobs are
+run concurrently with the configured workers or on separate shards. Records and blobs are
 retained because scoped cleanup is unavailable. Report attachments retain
 non-secret identifiers, including for partial setup failures. Never use
 `/functional-tests/clean` for per-test teardown: it deletes other runs' data.
@@ -178,7 +181,7 @@ yarn test:e2e --grep 'CS_001:'
 yarn test:e2e --grep 'TR_001:'
 ```
 
-The default is two workers with fully parallel execution. The Playwright editor
+The current configuration uses four workers with fully parallel execution. The Playwright editor
 run button uses the same configuration. Browsers close when execution completes;
 debug/inspector mode can pause execution.
 
@@ -189,10 +192,11 @@ yarn test:e2e --list --shard=1/2
 yarn test:e2e --list --shard=2/2
 ```
 
-Each of two shards receives one test; increasing workers cannot create more than
-two concurrent tests. The external darts-api Jenkins runner must inject matching
-URLs and the required credentials/storage SAS on each shard. Restricting this
-repository to two specs also restricts runners that discover all of `e2e/tests`.
+For this 100-test trial, the two shard commands each select 50 tests. Worker
+concurrency is controlled separately from shard distribution. The external
+darts-api Jenkins runner must inject matching URLs and the required credentials/
+storage SAS on each shard. Runners that discover all of `e2e/tests` execute all
+100 copies unless they apply an explicit filter.
 Jenkins orchestration and merged reports live in the API repository.
 
 Terminal list and HTML reporters are enabled together. The HTML report does not

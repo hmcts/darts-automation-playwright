@@ -33,6 +33,10 @@ yarn --version
 
 ### Standalone Playwright tests
 
+The current parallel-execution trial has **100 tests**: 50 copies of each journey,
+numbered `CS_001`–`CS_050` and `TR_001`–`TR_050`. Each copy uses independent
+fixture-generated data; these repetitions do not add business coverage.
+
 The standalone suite contains exactly two UI journeys:
 
 | Scenario | Behaviour |
@@ -40,7 +44,7 @@ The standalone suite contains exactly two UI journeys:
 | `CS_001` | Create an independent case/hearing through API setup, find the case through the UI and open its hearing. |
 | `TR_001` | Prepare a separate hearing with sample audio, submit a Sentencing Remarks / Overnight transcript request through the UI, and verify Awaiting Authorisation. |
 
-Both use the existing `AUTOMATION` account and run with two parallel workers.
+Both use the existing `AUTOMATION` account; the current configuration allows four parallel workers.
 The legacy Cucumber tests under `features/` and `src/` remain separate.
 
 ```sh
